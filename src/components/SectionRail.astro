@@ -1,0 +1,64 @@
+---
+// Wide-screen section rail: reading progress plus a marker per section.
+// Decorative duplicate of the main navigation, so it is hidden from assistive tech and
+// its links are removed from the tab order (keyboard users use the primary nav).
+interface Props { items: { id: string; label: string }[] }
+const { items } = Astro.props;
+---
+<div class="rail" aria-hidden="true" data-rail>
+  <div class="rail-track"><span class="rail-fill"></span></div>
+  <ol class="rail-list">
+    {items.map((it, i) => (
+      <li>
+        <a href={`#${it.id}`} tabindex="-1" data-rail-link={it.id}>
+          <span class="num tnum">{String(i + 1).padStart(2, '0')}</span>
+          <span class="lbl">{it.label}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .rail {
+    --p: 0;
+    position: fixed; z-index: 40; top: 50%; left: max(20px, calc((100vw - var(--max)) / 2 - 92px));
+    display: none; grid-template-columns: 1px auto; gap: 16px; align-items: stretch;
+    transform: translate(-8px, -50%); opacity: 0; pointer-events: none;
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  }
+  .rail.is-on { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+  .rail-track { position: relative; background: var(--line-2); }
+  .rail-fill { position: absolute; inset: 0; background: linear-gradient(var(--indigo), var(--accent)); transform-origin: top; transform: scaleY(var(--p)); }
+  .rail-list { display: grid; gap: 8px; padding-block: 0; }
+  .rail-list a { display: flex; align-items: center; gap: 10px; min-height: 28px; font: 500 12px/1 var(--mono); color: var(--muted); }
+  .num { transition: color var(--dur-fast) var(--ease); }
+  .lbl { opacity: 0; transform: translateX(-4px); transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); color: var(--text-2); }
+  .rail:hover .lbl, .rail-list a.is-active .lbl { opacity: 1; transform: none; }
+  .rail-list a.is-active .num, .rail-list a:hover .num { color: var(--accent-ink); }
+  @media (min-width: 1480px) { .rail { display: grid; } }
+  @media (prefers-reduced-motion: reduce) { .rail, .lbl { transition: none; } }
+</style>
+
+<script>
+  const rail = document.querySelector<HTMLElement>('[data-rail]');
+  if (rail) {
+    const links = [...rail.querySelectorAll<HTMLAnchorElement>('[data-rail-link]')];
+    const sections = links.map((a) => document.getElementById(a.dataset.railLink!)).filter(Boolean) as HTMLElement[];
+    const hero = document.getElementById('top');
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      rail.style.setProperty('--p', String(max > 0 ? Math.min(1, scrollY / max) : 0));
+      rail.classList.toggle('is-on', !!hero && scrollY > hero.offsetHeight * 0.6);
+      const mid = scrollY + innerHeight * 0.45;
+      let active = '';
+      for (const s of sections) if (s.offsetTop <= mid) active = s.id;
+      links.forEach((a) => a.classList.toggle('is-active', a.dataset.railLink === active));
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(update); });
+    update();
+  }
+</script>

@@ -1,0 +1,46 @@
+---
+import SectionHead from './SectionHead.astro';
+import Icon from './Icon.astro';
+import { contact, projects } from '../data/site';
+---
+<section class="section" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <SectionHead index={projects.length ? '06' : '05'} label="Contact" title="Get in touch" id="contact">
+      The quickest way to reach me is the CX3 Discord. For everything else, start at cx3dev.com.
+    </SectionHead>
+    <ul class="links">
+      {contact.map((c, i) => (
+        <li class="reveal" style={`--i:${i}`}>
+          <a href={c.href} rel={c.label === 'GitHub' ? 'me noopener' : 'noopener'} target="_blank">
+            <span class="meta label"><Icon name={c.icon as any} size={16} />{c.label}</span>
+            <span class="value"><span class="u-line">{c.value}</span></span>
+            <span class="meta note">{c.note}</span>
+            <svg class="arrow" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 17 L17 7 M9 7 H17 V15" fill="none" stroke="currentColor" stroke-width="1.75" /></svg>
+            <span class="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .links { border-top: 1px solid var(--line); }
+  .links a {
+    display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'label arrow' 'value arrow' 'note arrow';
+    align-items: center; gap: 4px 16px; padding-block: 24px; border-bottom: 1px solid var(--line);
+    transition: color var(--dur-fast) var(--ease);
+  }
+  .label { grid-area: label; display: inline-flex; align-items: center; gap: 8px; }
+  .value { grid-area: value; font-size: clamp(24px, 4.2vw, 48px); font-weight: 500; font-stretch: 112%; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: anywhere; }
+  .note { grid-area: note; }
+  .arrow { grid-area: arrow; color: var(--muted); transition: transform var(--dur) var(--ease), color var(--dur-fast) var(--ease); }
+  .links a:hover .value { color: var(--accent-ink); }
+  .links a:hover .u-line, .links a:focus-visible .u-line { background-size: 100% 1px; }
+  .label :global(.icon) { transition: color var(--dur-fast) var(--ease); }
+  .links a:hover .label :global(.icon) { color: var(--accent); }
+  .links a:hover .arrow { color: var(--accent); transform: translate(3px, -3px); }
+  @media (min-width: 1024px) {
+    .links a { grid-template-columns: 240px 1fr 200px 32px; grid-template-areas: 'label value note arrow'; column-gap: 48px; padding-block: 32px; }
+  }
+</style>

@@ -1,0 +1,112 @@
+---
+// Public GitHub activity, rendered at build time from src/data/github.json (public data only).
+import SectionHead from './SectionHead.astro';
+import Icon from './Icon.astro';
+import github from '../data/github.json';
+import { site } from '../data/site';
+
+const g = github as {
+  generatedAt: string; since: number; publicRepos: number; stars: number; followers: number;
+  contributions: number; activeDays: number; languages: { name: string; share: number }[]; days: { date: string; count: number }[];
+};
+const visible = g.publicRepos > 0 || g.contributions > 0;
+const fmt = (n: number) => n.toLocaleString('en-US');
+
+// Heatmap: weeks as columns, Sunday first, quartile levels over non-zero days.
+const pad = new Date(g.days[0].date + 'T00:00:00Z').getUTCDay();
+const cells: ({ date: string; count: number } | null)[] = [...Array(pad).fill(null), ...g.days];
+const nz = g.days.map((d) => d.count).filter((c) => c > 0).sort((a, b) => a - b);
+const q = (p: number) => (nz.length ? nz[Math.min(nz.length - 1, Math.floor(p * nz.length))] : 0);
+const th = [q(0.25), q(0.5), q(0.75)];
+const level = (c: number) => (c <= 0 ? 0 : c <= th[0] ? 1 : c <= th[1] ? 2 : c <= th[2] ? 3 : 4);
+const weeks = Math.ceil(cells.length / 7);
+const stats = [
+  ['Public contributions', fmt(g.contributions)],
+  ['Active days', fmt(g.activeDays)],
+  ['Public repositories', fmt(g.publicRepos)],
+  ['Stars earned', fmt(g.stars)],
+];
+---
+<section class="section" id="activity" aria-labelledby="activity-title">
+  <div class="wrap">
+    <SectionHead index="04" label="Activity" title="Public GitHub activity" id="activity">
+      Pulled from GitHub's public API at build time. Private repositories and private contributions are excluded by design.
+    </SectionHead>
+
+    {visible ? (
+      <div class="activity reveal">
+        <dl class="stats">
+          {stats.map(([k, v]) => <div class="stat"><dt class="meta">{k}</dt><dd class="tnum">{v}</dd></div>)}
+        </dl>
+        <div class="heat-wrap">
+          <div class="heat" style={`--weeks:${weeks}`} role="img" aria-label={`${g.contributions} public contributions over ${g.activeDays} active days in the last 12 months`}>
+            {cells.map((c) => <i class={`l${c ? level(c.count) : 'x'}`} title={c ? `${c.date}: ${c.count}` : undefined}></i>)}
+          </div>
+        </div>
+        <div class="heat-foot meta">
+          <span>Last 12 months, updated {g.generatedAt}</span>
+          <span class="legend" aria-hidden="true">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</span>
+        </div>
+        {g.languages.length > 0 && (
+          <ul class="langs" aria-label="Languages in public repositories">
+            {g.languages.map((l) => (
+              <li><span>{l.name}</span><span class="bar"><span style={`width:${(l.share * 100).toFixed(1)}%`}></span></span><span class="meta tnum">{(l.share * 100).toFixed(1)}%</span></li>
+            ))}
+          </ul>
+        )}
+      </div>
+    ) : (
+      <div class="empty reveal">
+        <div class="empty-grid" aria-hidden="true">
+          {Array.from({ length: 7 * 26 }).map((_, n) => <i style={`--w:${Math.floor(n / 7) + (n % 7)}`}></i>)}
+        </div>
+        <div class="empty-copy">
+          <p class="empty-title">Public work starts here</p>
+          <p class="empty-body">
+            Nothing is public yet. When open repositories and contributions appear on GitHub, this section fills in
+            automatically with real numbers from the public API.
+          </p>
+          <p class="meta">On GitHub since <b class="tnum">{g.since}</b>&nbsp;&nbsp;/&nbsp;&nbsp;checked {g.generatedAt}</p>
+          <a class="btn btn-ghost" href={site.github.url} rel="me noopener" target="_blank"><Icon name="github" />View GitHub profile<span class="visually-hidden"> (opens in a new tab)</span></a>
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); margin: 0 0 40px; border-top: 1px solid var(--line); }
+  .stat { padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .stat dd { margin: 4px 0 0; font-size: clamp(32px, 4vw, 44px); font-weight: 500; font-stretch: 110%; letter-spacing: -0.02em; }
+  @media (min-width: 900px) {
+    .stats { grid-template-columns: repeat(4, 1fr); }
+    .stat + .stat { padding-left: 24px; border-left: 1px solid var(--line); }
+  }
+  .heat-wrap { overflow-x: auto; padding-bottom: 8px; }
+  .heat { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: minmax(10px, 1fr); gap: 3px; min-width: 640px; }
+  .heat i, .legend i { aspect-ratio: 1; display: block; }
+  .l0 { background: #0e111a; box-shadow: inset 0 0 0 1px var(--line); }
+  .l1 { background: #123173; } .l2 { background: #1b54c4; } .l3 { background: #2b8cff; } .l4 { background: #a9ceff; }
+  .lx { visibility: hidden; }
+  .heat-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 16px; }
+  .legend { display: inline-flex; align-items: center; gap: 4px; }
+  .legend i { width: 10px; }
+  .langs { margin-top: 40px; display: grid; gap: 12px; max-width: 640px; }
+  .langs li { display: grid; grid-template-columns: 140px 1fr 56px; gap: 16px; align-items: center; }
+  .bar { height: 4px; background: var(--line); }
+  .bar span { display: block; height: 100%; background: var(--accent); }
+
+  .empty { position: relative; display: grid; gap: 40px; padding: clamp(24px, 4vw, 48px); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .empty-grid { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; gap: 4px; width: min(100%, 520px); }
+  .empty-grid i { aspect-ratio: 1; box-shadow: inset 0 0 0 1px var(--line); }
+  /* One diagonal wave across the empty grid when it first appears: shows the panel is live, not broken */
+  :global(.js) .empty.is-in .empty-grid i { animation: cell-wave 1.4s var(--ease) both; animation-delay: calc(var(--w) * 28ms + 300ms); }
+  @keyframes cell-wave { 0% { background: transparent; } 35% { background: rgb(43 140 255 / 0.55); } 100% { background: transparent; } }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .empty.is-in .empty-grid i { animation: none; } }
+  .empty-copy { display: grid; gap: 16px; justify-items: start; max-width: 52ch; }
+  .empty-title { font-size: 24px; font-weight: 500; font-stretch: 108%; }
+  .empty-body { color: var(--text-2); }
+  @media (min-width: 1024px) {
+    .empty { grid-template-columns: 1fr 1fr; align-items: center; gap: 64px; }
+  }
+</style>

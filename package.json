@@ -1,0 +1,26 @@
+{
+  "name": "izoo-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal developer portfolio of IZOO (CX3 Development).",
+  "scripts": {
+    "dev": "astro dev",
+    "data": "node scripts/fetch-github.mjs",
+    "build": "astro build",
+    "preview": "astro preview --port 4321",
+    "test": "playwright test",
+    "check:links": "node scripts/check-links.mjs --offline --root dist dist/index.html dist/404.html",
+    "validate:svg": "node scripts/validate-assets.mjs public"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1"
+  }
+}

@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import Skills from '../components/Skills.astro';
+import Experience from '../components/Experience.astro';
+import Activity from '../components/Activity.astro';
+import Projects from '../components/Projects.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import SectionRail from '../components/SectionRail.astro';
+import { nav, projects } from '../data/site';
+
+// The Projects link only exists once an approved project exists.
+const items = projects.length
+  ? [...nav.slice(0, 4), { id: 'projects', label: 'Projects' }, nav[4]]
+  : nav;
+---
+<Base>
+  <Nav slot="nav" items={items} />
+  <SectionRail items={items} />
+  <Hero />
+  <About />
+  <Skills />
+  <Experience />
+  <Activity />
+  <Projects />
+  <Contact />
+  <Footer slot="footer" />
+</Base>

@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import mark from '../generated/wordmark-cx3.svg?raw';
+import { nav } from '../data/site';
+---
+<Base title="Page not found / IZOO" description="This address does not exist on the IZOO portfolio." path="/404" noindex>
+  <Nav slot="nav" items={nav} home={false} />
+  <section class="nf">
+    <div class="dots" aria-hidden="true"></div>
+    <div class="wrap nf-inner">
+      <p class="meta"><b>Error 404</b>&nbsp;&nbsp;/&nbsp;&nbsp;Not found</p>
+      <div class="nf-mark" aria-hidden="true" set:html={mark} />
+      <h1>Nothing lives at this address</h1>
+      <p class="lead">The page may have moved, or the link was mistyped. Everything on this site is on the homepage.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/">Back to the homepage</a>
+        <a class="btn btn-ghost" href="/#contact">Contact</a>
+      </div>
+    </div>
+  </section>
+  <Footer slot="footer" />
+</Base>
+
+<style>
+  .nf { position: relative; isolation: isolate; min-height: calc(100svh - var(--nav-h) - 160px); display: grid; align-items: center; padding-block: 96px; }
+  .dots {
+    position: absolute; inset: 0; z-index: -1;
+    background-image: radial-gradient(rgb(244 246 255 / 0.14) 1px, transparent 1.2px); background-size: 32px 32px;
+    mask-image: radial-gradient(ellipse 50% 60% at 50% 40%, #000, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 50% 60% at 50% 40%, #000, transparent 75%);
+  }
+  .nf-inner { display: grid; gap: 24px; justify-items: start; }
+  .nf-mark { color: var(--text); width: clamp(160px, 28vw, 280px); margin-block: 16px 8px; }
+  .nf-mark :global(.draw) { stroke-dasharray: 1 1; animation: nf-draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) both; }
+  @keyframes nf-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  h1 { font-size: clamp(32px, 5vw, 56px); font-stretch: 112%; letter-spacing: -0.02em; max-width: 16ch; }
+  .lead { color: var(--text-2); font-size: 19px; max-width: 46ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+</style>

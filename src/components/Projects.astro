@@ -1,0 +1,34 @@
+---
+// Future free projects. Renders nothing until at least one project is explicitly approved
+// and added to `projects` in src/data/site.ts.
+import SectionHead from './SectionHead.astro';
+import { projects } from '../data/site';
+---
+{projects.length > 0 && (
+  <section class="section" id="projects" aria-labelledby="projects-title">
+    <div class="wrap">
+      <SectionHead index="05" label="Projects" title="Free projects" id="projects">
+        Free tools released under the CX3 name. Each one lists its license.
+      </SectionHead>
+      <ul class="projects">
+        {projects.map((p) => (
+          <li class="project reveal">
+            <a href={p.url} rel="noopener" target="_blank">
+              <h3>{p.name}</h3>
+              <p>{p.summary}</p>
+              <p class="meta">{p.license}&nbsp;&nbsp;/&nbsp;&nbsp;{p.tags.join(', ')}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .projects { display: grid; border-top: 1px solid var(--line); }
+  .project a { display: grid; gap: 8px; padding-block: 28px; border-bottom: 1px solid var(--line); transition: background-color var(--dur-fast) var(--ease); }
+  .project a:hover { background: rgb(244 246 255 / 0.02); }
+  .project h3 { font-size: 22px; font-stretch: 108%; }
+  .project p { color: var(--text-2); }
+</style>

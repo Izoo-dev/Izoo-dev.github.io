@@ -1,0 +1,170 @@
+---
+import wordmark from '../generated/wordmark-izoo.svg?raw';
+import Shell from './Shell.astro';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+<section class="hero" id="top" aria-labelledby="hero-title" data-hero>
+  <div class="aurora" aria-hidden="true"><div class="aurora-inner"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div></div>
+  <div class="dots" aria-hidden="true"></div>
+  <div class="dots dots-lit" aria-hidden="true"></div>
+  <div class="beam" aria-hidden="true"></div>
+
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="meta kicker enter" style="--d:.05s"><span class="kicker-dot" aria-hidden="true"></span><b>CX3 Development</b>&nbsp;&nbsp;/&nbsp;&nbsp;Developer portfolio</p>
+      <h1 class="hero-title" id="hero-title">
+        <span class="visually-hidden">IZOO</span>
+        <span class="hero-mark" aria-hidden="true" set:html={wordmark} />
+      </h1>
+      <p class="hero-lead">
+        Software developer building FiveM resources, the backends behind them and the tooling around both.
+      </p>
+      <div class="hero-actions enter" style="--d:1.4s">
+        <a class="btn btn-primary btn-arrow" href="#contact">
+          Get in touch
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8 H12 M8.5 4.5 L12 8 L8.5 11.5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+        </a>
+        <a class="btn btn-ghost" href={site.github.url} rel="me noopener" target="_blank">
+          <Icon name="github" />GitHub profile<span class="visually-hidden"> (opens in a new tab)</span>
+        </a>
+      </div>
+    </div>
+    <div class="hero-side enter-side">
+      <Shell />
+    </div>
+  </div>
+
+  <div class="wrap hero-foot" aria-hidden="true">
+    <div class="trace"><span class="pulse"></span></div>
+    <div class="foot-row meta">
+      <span>github.com/Izoo-dev</span>
+      <span class="scroll-cue"><span>Scroll</span><i></i></span>
+      <span>cx3dev.com</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --mx: 70%; --my: 30%; --px: 0; --py: 0;
+    position: relative; isolation: isolate; overflow: hidden;
+    min-height: min(calc(100svh - var(--nav-h)), 960px);
+    display: grid; grid-template-rows: 1fr auto;
+    padding-top: clamp(48px, 8vh, 96px);
+  }
+
+  /* Aurora: soft radial fields drifting slowly, nudged by the pointer (transform only). */
+  .aurora { position: absolute; inset: -20% -10% auto auto; width: 90%; height: 120%; z-index: -3; pointer-events: none; }
+  .aurora-inner { position: absolute; inset: 0; transform: translate3d(calc(var(--px) * -28px), calc(var(--py) * -18px), 0); transition: transform 1.2s var(--ease); }
+  .aurora span { position: absolute; border-radius: 50%; will-change: transform; }
+  .a1 { right: 8%; top: 0; width: 58%; height: 70%; background: radial-gradient(closest-side, rgb(31 91 255 / 0.42), transparent); animation: drift-a 26s ease-in-out infinite alternate; }
+  .a2 { right: 34%; top: -12%; width: 44%; height: 52%; background: radial-gradient(closest-side, rgb(75 43 255 / 0.36), transparent); animation: drift-b 32s ease-in-out infinite alternate; }
+  .a3 { right: -6%; top: 30%; width: 34%; height: 60%; background: radial-gradient(closest-side, rgb(0 168 255 / 0.2), transparent); animation: drift-c 22s ease-in-out infinite alternate; }
+  @keyframes drift-a { to { transform: translate(-8%, 6%) scale(1.06); } }
+  @keyframes drift-b { to { transform: translate(10%, 8%) scale(0.94); } }
+  @keyframes drift-c { to { transform: translate(-12%, -6%); } }
+
+  /* Dot grid, plus a brighter copy revealed only around the pointer */
+  .dots {
+    position: absolute; inset: 0; z-index: -2; pointer-events: none;
+    background-image: radial-gradient(rgb(244 246 255 / 0.16) 1px, transparent 1.2px);
+    background-size: 32px 32px; background-position: 15px 15px;
+    mask-image: radial-gradient(ellipse 70% 60% at 70% 20%, #000 10%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 70% 20%, #000 10%, transparent 75%);
+  }
+  .dots-lit {
+    z-index: -1; opacity: 0;
+    background-image: radial-gradient(rgb(125 181 255) 1.4px, transparent 1.8px);
+    mask-image: radial-gradient(circle 220px at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.5) 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(circle 220px at var(--mx) var(--my), #000 0%, rgb(0 0 0 / 0.5) 40%, transparent 100%);
+    transition: opacity 0.5s var(--ease);
+  }
+  .hero.is-pointing .dots-lit { opacity: 1; }
+  .beam {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle 420px at var(--mx) var(--my), rgb(43 140 255 / 0.07), transparent 70%);
+    transition: opacity 0.6s var(--ease);
+  }
+  .hero.is-pointing .beam { opacity: 1; }
+
+  .hero-inner { display: grid; gap: 56px; align-items: center; }
+  .kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+  .kicker-dot { width: 6px; height: 6px; background: var(--accent); box-shadow: 0 0 0 4px rgb(43 140 255 / 0.15); }
+  .hero-title { margin: 0 0 32px; }
+  .hero-mark { display: block; color: var(--text); width: clamp(240px, 42vw, 560px); }
+  .hero-mark :global(svg) { width: 100%; height: auto; }
+  .hero-mark :global(.draw) { stroke-dasharray: 1 1; animation: draw 1.5s cubic-bezier(0.65, 0, 0.35, 1) both; }
+  .hero-mark :global(.draw-accent) { animation-duration: 0.9s; }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+  .hero-lead { font-size: clamp(19px, 2.1vw, 24px); line-height: 1.45; color: var(--text-2); max-width: 34ch; margin-bottom: 36px; }
+  /* The lead is the LCP element: painted from the first frame, only transform animates. */
+  .hero-lead { animation: line-up 0.9s var(--ease) 0.1s both; }
+
+  /* One-time entrance choreography after the wordmark draws */
+  .enter { animation: rise 0.9s var(--ease) var(--d, 0s) both; }
+  .enter-side { animation: side-in 1.1s var(--ease) 0.6s both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes line-up { from { transform: translateY(12px); } to { transform: none; } }
+  @keyframes side-in { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-side { display: flex; justify-content: flex-start; perspective: 1200px; }
+
+  .hero-foot { padding-block: 48px 28px; }
+  .trace { position: relative; height: 1px; background: var(--line-2); overflow: hidden; }
+  .trace::after { content: ''; position: absolute; inset: -3px 0 auto; height: 7px; background: repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 64px); }
+  .pulse { position: absolute; top: 0; left: 0; width: 220px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent) 85%, var(--text)); transform: translateX(-240px); animation: scan 2.4s cubic-bezier(0.45, 0, 0.55, 1) 1.7s 1 both; }
+  @keyframes scan { to { transform: translateX(calc(100vw + 40px)); } }
+  .foot-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 16px; }
+  .foot-row > :last-child { justify-self: end; }
+  .scroll-cue { display: inline-flex; align-items: center; gap: 10px; }
+  .scroll-cue i { position: relative; width: 1px; height: 22px; background: var(--line-2); overflow: hidden; }
+  .scroll-cue i::after { content: ''; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--accent); animation: cue 2.2s var(--ease) 2.6s 3 both; }
+  @keyframes cue { to { top: 100%; } }
+
+  @media (min-width: 1024px) {
+    .hero-inner { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 64px; }
+    .hero-side { justify-content: flex-end; }
+  }
+  @media (max-width: 767px) {
+    .hero { padding-top: 40px; }
+    .aurora { width: 140%; height: 90%; }
+    .foot-row { grid-template-columns: 1fr auto; }
+    .foot-row > :first-child { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aurora span, .pulse, .enter, .enter-side, .scroll-cue i::after, .hero-lead { animation: none; }
+    .pulse { opacity: 0; }
+    .aurora-inner { transform: none; }
+  }
+</style>
+
+<script>
+  // Pointer-reactive light: drives CSS variables only (no layout work), throttled to one rAF.
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const fine = window.matchMedia('(pointer: fine)');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (hero && fine.matches && !reduced.matches) {
+    let raf = 0, x = 0, y = 0;
+    const apply = () => {
+      raf = 0;
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty('--mx', `${x - r.left}px`);
+      hero.style.setProperty('--my', `${y - r.top}px`);
+      hero.style.setProperty('--px', (((x - r.left) / r.width) * 2 - 1).toFixed(3));
+      hero.style.setProperty('--py', (((y - r.top) / r.height) * 2 - 1).toFixed(3));
+    };
+    hero.addEventListener('pointermove', (e) => {
+      x = e.clientX; y = e.clientY;
+      hero.classList.add('is-pointing');
+      if (!raf) raf = requestAnimationFrame(apply);
+    }, { passive: true });
+    hero.addEventListener('pointerleave', () => {
+      hero.classList.remove('is-pointing');
+      hero.style.setProperty('--px', '0');
+      hero.style.setProperty('--py', '0');
+    });
+  }
+</script>

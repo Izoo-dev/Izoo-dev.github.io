@@ -1,0 +1,21 @@
+---
+// Inline icon from the CX3 set (Simple Icons CC0 brand marks + original CX3 line icons).
+import icons from '../generated/icons.json';
+interface Props { name: keyof typeof icons; size?: number; label?: string; class?: string }
+const { name, size = 16, label, class: cls } = Astro.props;
+const ic = icons[name];
+---
+<svg
+  class:list={['icon', cls]}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  aria-hidden={label ? undefined : 'true'}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  focusable="false"
+>
+  {ic.type === 'fill'
+    ? <path d={ic.d} fill="currentColor" />
+    : <path d={ic.d} fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="miter" stroke-linecap="square" />}
+</svg>

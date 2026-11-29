@@ -1,0 +1,183 @@
+---
+// A small, honest "shell" readout: each command prints static facts from site.ts.
+// Works without JavaScript (the first output is server-rendered). With JS it plays the other
+// commands once as a demo when it scrolls into view, then hands control to the visitor.
+import { shell } from '../data/site';
+type Line = readonly string[];
+const first = shell.whoami as readonly Line[];
+const cmds = Object.keys(shell) as (keyof typeof shell)[];
+---
+<div class="shell" data-shell>
+  <div class="shell-glow" aria-hidden="true"></div>
+  <div class="shell-bar">
+    <span class="meta">cx3 / shell</span>
+    <span class="shell-state meta" data-state aria-hidden="true">demo</span>
+  </div>
+  <div class="shell-out" role="log" aria-live="polite" aria-label="Shell output" data-out>
+    {first.map((l) => (
+      <p class={`ln ln-${l[0]}`}>
+        {l[0] === 'cmd' && <span class="pr" aria-hidden="true">$ </span>}
+        {l[0] === 'key' ? <><span class="k">{l[1]}</span>{l[2]}</> : l[1]}
+      </p>
+    ))}
+  </div>
+  <div class="shell-cmds" role="group" aria-label="Shell commands">
+    {cmds.map((c, i) => (
+      <button type="button" class="key" data-cmd={c} aria-pressed={i === 0 ? 'true' : 'false'}>{c}</button>
+    ))}
+  </div>
+  <script type="application/json" data-shell-data set:html={JSON.stringify(shell)} />
+</div>
+
+<style>
+  .shell {
+    --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 0%;
+    position: relative; width: 100%; max-width: 480px;
+    background: rgb(9 11 17 / 0.74); border: 1px solid var(--line-2); border-radius: var(--radius);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.6s var(--ease), border-color var(--dur) var(--ease);
+    transform-style: preserve-3d;
+  }
+  .shell:hover { border-color: rgb(244 246 255 / 0.22); }
+  .shell::before, .shell::after {
+    content: ''; position: absolute; width: 12px; height: 12px; border-color: var(--accent); border-style: solid; pointer-events: none;
+    transition: transform var(--dur) var(--ease);
+  }
+  .shell::before { left: -7px; top: -7px; border-width: 1.5px 0 0 1.5px; }
+  .shell::after { right: -7px; bottom: -7px; border-width: 0 1.5px 1.5px 0; }
+  .shell:hover::before { transform: translate(-3px, -3px); }
+  .shell:hover::after { transform: translate(3px, 3px); }
+  .shell-glow {
+    position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0;
+    background: radial-gradient(circle 260px at var(--gx) var(--gy), rgb(43 140 255 / 0.1), transparent 70%);
+    transition: opacity var(--dur) var(--ease);
+  }
+  .shell:hover .shell-glow { opacity: 1; }
+  .shell-bar { position: relative; display: flex; justify-content: space-between; align-items: center; height: 40px; padding-inline: 16px; border-bottom: 1px solid var(--line); }
+  .shell-state { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); transition: opacity var(--dur) var(--ease); }
+  .shell-state::before { content: ''; width: 6px; height: 6px; background: var(--accent); }
+  .shell-state.is-idle { opacity: 0; }
+  .shell-out { position: relative; min-height: 164px; padding: 20px 16px 16px; font: 400 14px/1.75 var(--mono); color: var(--text); }
+  /* :global because these lines are also created at runtime and carry no Astro scope attribute */
+  .shell-out :global(.ln) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .shell-out :global(.ln-cmd) { color: var(--text); }
+  .shell-out :global(.ln-cmd .pr) { color: var(--accent); }
+  .shell-out :global(.ln-out) { color: var(--text-2); }
+  .shell-out :global(.ln-dim) { color: var(--muted); }
+  .shell-out :global(.ln-key) { color: var(--text-2); }
+  .shell-out :global(.ln-key .k) { color: var(--muted); }
+  .shell-out :global(.ln.is-new) { animation: ln-in 0.35s var(--ease) both; }
+  @keyframes ln-in { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
+  .shell-out :global(.caret) { display: inline-block; width: 8px; height: 1.1em; vertical-align: -0.18em; background: var(--accent); margin-left: 2px; }
+  .shell-cmds { position: relative; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
+  .key {
+    position: relative; height: 32px; min-width: 44px; padding-inline: 10px;
+    font: 500 13px/1 var(--mono); color: var(--text-2);
+    background: var(--bg-3); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: var(--radius);
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  }
+  .key:hover { color: var(--text); border-color: rgb(244 246 255 / 0.28); transform: translateY(-1px); }
+  .key:active { transform: translateY(1px); border-bottom-width: 1px; }
+  .key[aria-pressed='true'] { color: var(--text); border-color: var(--accent); background: rgb(43 140 255 / 0.08); }
+  @media (pointer: coarse) { .key { height: 44px; } }
+  /* Reserve room for the longest output on narrow screens so the demo never shifts the layout */
+  @media (max-width: 520px) { .shell-out { min-height: 224px; } }
+  @media (prefers-reduced-motion: reduce) { .shell { transform: none; } .shell-out :global(.ln.is-new) { animation: none; } }
+</style>
+
+<script>
+  type Line = string[];
+  const root = document.querySelector<HTMLElement>('[data-shell]');
+  if (root) {
+    const data = JSON.parse(root.querySelector('[data-shell-data]')!.textContent || '{}') as Record<string, Line[]>;
+    const out = root.querySelector<HTMLElement>('[data-out]')!;
+    const state = root.querySelector<HTMLElement>('[data-state]')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-cmd]')];
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const fine = window.matchMedia('(pointer: fine)');
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    let run = 0;
+    let demo = !reduced.matches;
+    if (!demo) state.classList.add('is-idle');
+
+    const lineEl = (l: Line) => {
+      const p = document.createElement('p');
+      p.className = `ln ln-${l[0]} is-new`;
+      if (l[0] === 'cmd') { const s = document.createElement('span'); s.className = 'pr'; s.setAttribute('aria-hidden', 'true'); s.textContent = '$ '; p.append(s); }
+      if (l[0] === 'key') { const k = document.createElement('span'); k.className = 'k'; k.textContent = l[1]; p.append(k); }
+      const body = document.createElement('span');
+      p.append(body);
+      return { p, body, text: l[0] === 'key' ? l[2] : l[1] };
+    };
+
+    const press = (cmd: string) => buttons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.cmd === cmd)));
+
+    async function print(cmd: string) {
+      const id = ++run;
+      press(cmd);
+      out.replaceChildren();
+      for (const l of data[cmd] || []) {
+        const { p, body, text } = lineEl(l);
+        out.append(p);
+        if (reduced.matches) { body.textContent = text; continue; }
+        const caret = document.createElement('span'); caret.className = 'caret'; caret.setAttribute('aria-hidden', 'true');
+        p.append(caret);
+        const step = l[0] === 'cmd' ? 34 : 9;
+        for (let i = 1; i <= text.length; i++) {
+          if (id !== run) return false;
+          body.textContent = text.slice(0, i);
+          await sleep(step);
+        }
+        caret.remove();
+        await sleep(l[0] === 'cmd' ? 160 : 40);
+      }
+      return id === run;
+    }
+
+    const stopDemo = () => {
+      if (!demo) return;
+      demo = false;
+      state.classList.add('is-idle');
+      out.setAttribute('aria-live', 'polite');
+    };
+
+    // Demo: play the remaining commands once, then end on whoami. Live region is muted meanwhile.
+    async function playDemo() {
+      out.setAttribute('aria-live', 'off');
+      await sleep(1400);
+      for (const cmd of ['stack', 'focus', 'contact', 'whoami']) {
+        if (!demo) return;
+        if (!(await print(cmd))) return;
+        await sleep(2200);
+      }
+      stopDemo();
+    }
+
+    buttons.forEach((b) => b.addEventListener('click', () => { stopDemo(); print(b.dataset.cmd!); }));
+
+    if (demo && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { io.disconnect(); playDemo(); }
+      }, { threshold: 0.6 });
+      io.observe(root);
+    }
+
+    // Subtle 3D tilt toward the pointer (desktop, motion allowed).
+    if (fine.matches && !reduced.matches) {
+      let raf = 0, ex = 0, ey = 0;
+      const apply = () => {
+        raf = 0;
+        const r = root.getBoundingClientRect();
+        const nx = (ex - r.left) / r.width, ny = (ey - r.top) / r.height;
+        root.style.setProperty('--ry', `${((nx - 0.5) * 6).toFixed(2)}deg`);
+        root.style.setProperty('--rx', `${((0.5 - ny) * 6).toFixed(2)}deg`);
+        root.style.setProperty('--gx', `${(nx * 100).toFixed(1)}%`);
+        root.style.setProperty('--gy', `${(ny * 100).toFixed(1)}%`);
+      };
+      root.addEventListener('pointermove', (e) => { ex = e.clientX; ey = e.clientY; if (!raf) raf = requestAnimationFrame(apply); });
+      root.addEventListener('pointerleave', () => { root.style.setProperty('--rx', '0deg'); root.style.setProperty('--ry', '0deg'); });
+    }
+  }
+</script>

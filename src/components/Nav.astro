@@ -1,0 +1,114 @@
+---
+import wordmark from '../generated/wordmark-izoo.svg?raw';
+interface Props { items: { id: string; label: string }[]; home?: boolean }
+const { items, home = true } = Astro.props;
+const href = (id: string) => (home ? `#${id}` : `/#${id}`);
+---
+<header class="nav" data-nav>
+  <div class="wrap nav-inner">
+    <a class="brand" href={home ? '#top' : '/'}>
+      <span class="visually-hidden">IZOO, home</span>
+      <span class="brand-mark" aria-hidden="true" set:html={wordmark} />
+      <span class="meta brand-sub" aria-hidden="true">/ cx3</span>
+    </a>
+    <nav aria-label="Primary">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-list" data-menu>
+        <span class="visually-hidden">Menu</span>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="l1" d="M4 8 H20" /><path class="l2" d="M4 16 H20" /></svg>
+      </button>
+      <ul id="nav-list" class="nav-list" data-list>
+        {items.map((it) => <li><a href={href(it.id)} data-link={it.id}>{it.label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky; top: 0; z-index: 50; height: var(--nav-h);
+    background: rgb(5 6 10 / 0.72);
+    backdrop-filter: saturate(140%) blur(12px); -webkit-backdrop-filter: saturate(140%) blur(12px);
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+  .nav.is-scrolled { border-bottom-color: var(--line); background: rgb(5 6 10 / 0.86); }
+  /* Reading progress: a 1px accent line driven by the page scroll (no JS; skipped where unsupported) */
+  @supports (animation-timeline: scroll()) {
+    .nav::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+      background: linear-gradient(90deg, var(--indigo), var(--accent));
+      transform-origin: left; transform: scaleX(0);
+      animation: nav-progress linear both; animation-timeline: scroll(root);
+    }
+    @keyframes nav-progress { to { transform: scaleX(1); } }
+  }
+  .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); padding-block: 8px; }
+  .brand-mark :global(svg) { height: 18px; width: auto; }
+  .brand-sub { color: var(--muted); }
+  .nav-list { display: flex; gap: 4px; }
+  .nav-list a {
+    display: inline-flex; align-items: center; height: 36px; padding-inline: 12px;
+    font-size: 15px; color: var(--text-2); border-radius: var(--radius);
+    transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  }
+  .nav-list a:hover { color: var(--text); background: rgb(244 246 255 / 0.04); }
+  .nav-list a[aria-current='true'] { color: var(--text); box-shadow: inset 0 -1px 0 var(--accent); border-radius: 0; }
+  .menu-btn { display: none; }
+
+  @media (max-width: 767px) {
+    .menu-btn {
+      display: inline-grid; place-items: center; width: 44px; height: 44px; margin-right: -10px;
+      background: none; border: 0; color: var(--text); border-radius: var(--radius); cursor: pointer;
+    }
+    .menu-btn path { stroke: currentColor; stroke-width: 1.75; transition: transform var(--dur) var(--ease); transform-origin: 12px 12px; }
+    .menu-btn[aria-expanded='true'] .l1 { transform: translateY(4px) rotate(45deg); }
+    .menu-btn[aria-expanded='true'] .l2 { transform: translateY(-4px) rotate(-45deg); }
+    .nav-list {
+      position: absolute; left: 0; right: 0; top: var(--nav-h);
+      flex-direction: column; gap: 0; padding: 8px var(--gutter) 16px;
+      background: var(--bg); border-bottom: 1px solid var(--line);
+      opacity: 0; transform: translateY(-4px); visibility: hidden;
+      transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility 0s linear var(--dur);
+    }
+    .nav-list.is-open { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+    .nav-list a { height: 48px; width: 100%; font-size: 17px; padding-inline: 0; }
+    .nav-list a[aria-current='true'] { box-shadow: none; color: var(--accent-ink); }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu]');
+  const list = document.querySelector<HTMLElement>('[data-list]');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-link]')];
+
+  const onScroll = () => nav?.classList.toggle('is-scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const setOpen = (open: boolean) => {
+    btn?.setAttribute('aria-expanded', String(open));
+    list?.classList.toggle('is-open', open);
+  };
+  btn?.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  links.forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') { setOpen(false); btn.focus(); }
+  });
+
+  // Scrollspy: mark the link of the section in the middle of the viewport.
+  const sections = links.map((a) => document.getElementById(a.dataset.link!)).filter(Boolean) as HTMLElement[];
+  if ('IntersectionObserver' in window && sections.length) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        // The hero (#top) is not a nav item, so reaching it clears the highlight.
+        links.forEach((a) => a.setAttribute('aria-current', String(a.dataset.link === e.target.id)));
+      }
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach((s) => io.observe(s));
+    const hero = document.getElementById('top');
+    if (hero) io.observe(hero);
+  }
+</script>

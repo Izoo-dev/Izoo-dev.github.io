@@ -1,0 +1,57 @@
+---
+import SectionHead from './SectionHead.astro';
+import { experience } from '../data/site';
+---
+<section class="section" id="experience" aria-labelledby="experience-title">
+  <div class="wrap">
+    <SectionHead index="03" label="Experience" title="Developer experience" id="experience">
+      The areas I work in. Specific products and client work stay private, so this describes the work rather than
+      listing it.
+    </SectionHead>
+    <ol class="rows">
+      {experience.map((e, i) => (
+        <li class="row reveal" style={`--i:${i}`}>
+          <span class="meta tnum row-index">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="row-title"><span class="tick" aria-hidden="true"></span>{e.title}</h3>
+          <p class="row-body">{e.body}</p>
+          <ul class="row-tags" aria-label="Technologies">
+            {e.tags.map((t) => <li class="meta">{t}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .rows { border-top: 1px solid var(--line); }
+  .row {
+    position: relative; display: grid; gap: 12px 24px;
+    grid-template-columns: 40px 1fr; padding-block: 28px; border-bottom: 1px solid var(--line);
+  }
+  .row::before {
+    content: ''; position: absolute; inset: 0 -16px; z-index: -1;
+    background: linear-gradient(90deg, rgb(43 140 255 / 0.06), rgb(43 140 255 / 0.015) 60%, transparent);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease);
+  }
+  .row { isolation: isolate; }
+  .row:hover::before { transform: scaleX(1); }
+  .row-index { padding-top: 6px; transition: color var(--dur-fast) var(--ease); }
+  .row:hover .row-index { color: var(--accent-ink); }
+  .row-title { font-size: clamp(20px, 2vw, 24px); font-stretch: 106%; letter-spacing: -0.01em; display: flex; align-items: center; gap: 0; }
+  .tick { display: inline-block; width: 0; height: 18px; overflow: hidden; transition: width var(--dur) var(--ease), margin var(--dur) var(--ease); }
+  .tick::before { content: ''; display: block; width: 2px; height: 22px; margin: -2px 0 0 7px; background: var(--accent); transform: rotate(38deg); }
+  .row:hover .tick { width: 18px; margin-right: 8px; }
+  .row-body, .row-tags { grid-column: 2; }
+  .row-body { color: var(--text-2); max-width: 62ch; }
+  .row-tags { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+  .row-tags li::before { content: '/ '; color: var(--accent); }
+  @media (min-width: 1024px) {
+    .row { grid-template-columns: 240px minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 48px; align-items: baseline; padding-block: 36px; }
+    .row-index { padding-top: 0; }
+    .row-title { grid-column: 2; }
+    .row-body { grid-column: 3; }
+    .row-tags { grid-column: 3; }
+  }
+  @media (prefers-reduced-motion: reduce) { .row:hover .tick { width: 18px; } }
+</style>

@@ -1,0 +1,51 @@
+---
+import SectionHead from './SectionHead.astro';
+import github from '../data/github.json';
+const facts = [
+  ['Studio', 'CX3 Development'],
+  ['Focus', 'FiveM, backends, tooling'],
+  ['Main languages', 'Lua, JavaScript, Python'],
+  ['On GitHub since', String(github.since)],
+];
+---
+<section class="section" id="about" aria-labelledby="about-title">
+  <div class="wrap">
+    <SectionHead index="01" label="About" title="Code for the servers communities live on" id="about" />
+    <div class="about-grid">
+      <div class="about-copy reveal">
+        <p>
+          I'm IZOO, a software developer working under the CX3 Development name. Most of my work sits where game servers
+          meet infrastructure: FiveM resources written in Lua, the Node.js and Python services behind them, and the
+          Discord and desktop tooling that keeps a community running day to day.
+        </p>
+        <p>
+          I care about resources that stay light on the server tick, backends that are boring to operate, and
+          configuration the next developer can read without asking. Most problems I take on start as something slow,
+          fragile or repetitive, and end as something measured, stable or automated.
+        </p>
+      </div>
+      <dl class="facts reveal">
+        {facts.map(([k, v]) => (
+          <div class="fact"><dt class="meta">{k}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-grid { display: grid; gap: 48px; }
+  .about-copy { display: grid; gap: 20px; font-size: clamp(17px, 1.5vw, 19px); color: var(--text-2); max-width: 64ch; }
+  .about-copy p:first-child { color: var(--text); }
+  .facts { margin: 0; border-top: 1px solid var(--line); }
+  .fact { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: baseline; padding-block: 16px; border-bottom: 1px solid var(--line); }
+  .fact dd { margin: 0; text-align: right; color: var(--text); }
+  @media (min-width: 1024px) {
+    .about-grid { grid-template-columns: 240px minmax(0, 1fr) 360px; column-gap: 48px; }
+    .about-copy { grid-column: 2; }
+    .facts { grid-column: 3; align-self: start; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .about-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>

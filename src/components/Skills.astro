@@ -1,0 +1,96 @@
+---
+import SectionHead from './SectionHead.astro';
+import Icon from './Icon.astro';
+import { skills } from '../data/site';
+---
+<section class="section" id="skills" aria-labelledby="skills-title">
+  <div class="wrap">
+    <SectionHead index="02" label="Skills" title="Technical skills" id="skills">
+      Grouped by where they show up in the work, not by how many badges they make.
+    </SectionHead>
+    <div class="skills" data-spot-group>
+      {skills.map((group, gi) => (
+        <section class="group reveal" aria-labelledby={`sk-${group.key}`} style={`--i:${gi}`} data-spot>
+          <span class="spot" aria-hidden="true"></span>
+          <p class="meta group-index tnum"><span>{String.fromCharCode(65 + gi)}</span><span class="count">{String(group.items.length).padStart(2, '0')}</span></p>
+          <h3 id={`sk-${group.key}`} class="group-name">{group.name}</h3>
+          <p class="group-note">{group.note}</p>
+          <ul class="items">
+            {group.items.map((it, ii) => (
+              <li style={`--j:${ii}`}>
+                <span class="tick" aria-hidden="true"></span>
+                <Icon name={it.icon as any} size={18} />
+                <span>{it.label}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .skills { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--line); }
+  .group { --x: 50%; --y: 50%; position: relative; isolation: isolate; padding: 28px 0 32px; border-bottom: 1px solid var(--line); }
+  .spot {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle 220px at var(--x) var(--y), rgb(43 140 255 / 0.08), transparent 70%);
+    transition: opacity 0.4s var(--ease);
+  }
+  .group:hover .spot { opacity: 1; }
+  .group-index { display: flex; justify-content: space-between; margin-bottom: 20px; color: var(--accent-ink); }
+  .group-index .count { color: var(--muted); }
+  .group-name { font-size: 22px; font-stretch: 108%; letter-spacing: -0.01em; margin-bottom: 8px; }
+  .group-note { color: var(--muted); font-size: 15px; margin-bottom: 24px; min-height: 3em; }
+  .items { display: grid; gap: 2px; }
+  .items li {
+    position: relative; display: flex; align-items: center; gap: 12px; height: 40px;
+    color: var(--text-2); border-bottom: 1px dashed var(--line);
+    transition: color var(--dur-fast) var(--ease), transform var(--dur) var(--ease);
+  }
+  .items li:last-child { border-bottom: 0; }
+  .items li :global(.icon) { color: var(--muted); flex: none; transition: color var(--dur-fast) var(--ease); }
+  .tick { position: absolute; left: -14px; width: 2px; height: 14px; background: var(--accent); transform: rotate(38deg) scaleY(0); transition: transform var(--dur) var(--ease); }
+  .items li:hover { color: var(--text); transform: translateX(4px); }
+  .items li:hover :global(.icon) { color: var(--accent); }
+  .items li:hover .tick { transform: rotate(38deg) scaleY(1); }
+
+  /* Items follow their group in a short stagger */
+  :global(.js) .group .items li { opacity: 0; transform: translateY(6px); transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), color var(--dur-fast) var(--ease); transition-delay: calc(var(--i) * 70ms + 200ms + var(--j) * 45ms); }
+  :global(.js) .group.is-in .items li { opacity: 1; transform: none; }
+  :global(.js) .group.is-in .items li:hover { transform: translateX(4px); transition-delay: 0s; }
+
+  @media (min-width: 640px) {
+    .skills { grid-template-columns: 1fr 1fr; }
+    .group { padding-inline: 0 24px; }
+    .group:nth-child(2n) { padding-inline: 24px 0; border-left: 1px solid var(--line); }
+  }
+  @media (min-width: 1100px) {
+    .skills { grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .group, .group:nth-child(2n) { padding: 28px 24px 32px; border-bottom: 0; border-left: 1px solid var(--line); }
+    .group:first-child { border-left: 0; padding-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .group .items li { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  // Cursor spotlight inside each skill group (CSS variables only, one rAF per frame).
+  if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-spot]')) {
+      let raf = 0, x = 0, y = 0;
+      el.addEventListener('pointermove', (e) => {
+        x = e.clientX; y = e.clientY;
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--x', `${x - r.left}px`);
+          el.style.setProperty('--y', `${y - r.top}px`);
+        });
+      }, { passive: true });
+    }
+  }
+</script>

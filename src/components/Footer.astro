@@ -1,0 +1,37 @@
+---
+import cx3 from '../generated/wordmark-cx3.svg?raw';
+const year = new Date().getUTCFullYear();
+---
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="trace reveal" aria-hidden="true">
+      <span class="line"></span>
+      <span class="mark" set:html={cx3} />
+      <span class="line"></span>
+    </div>
+    <div class="footer-row meta">
+      <span>&copy; {year} IZOO&nbsp;&nbsp;/&nbsp;&nbsp;CX3 Development</span>
+      <span>Built from scratch with Astro. No trackers, no cookies.</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { border-top: 1px solid var(--line); padding-block: 56px 40px; }
+  .trace { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 28px; margin-bottom: 32px; }
+  .line { height: 1px; background: var(--line-2); }
+  .mark { color: var(--text); }
+  .mark :global(svg) { height: 22px; width: auto; }
+  .mark :global(.draw) { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+  :global(.js) .trace .mark :global(.draw) { stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s cubic-bezier(0.65, 0, 0.35, 1) 0.2s; }
+  :global(.js) .trace.is-in .mark :global(.draw) { stroke-dashoffset: 0; }
+  .line { transform-origin: right; }
+  .line + .mark + .line { transform-origin: left; }
+  :global(.js) .trace .line { transform: scaleX(0); transition: transform 1s var(--ease); }
+  :global(.js) .trace.is-in .line { transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .trace .mark :global(.draw) { stroke-dashoffset: 0; }
+    :global(.js) .trace .line { transform: none; }
+  }
+  .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+</style>
