@@ -1,0 +1,42 @@
+---
+import icons from '../generated/icons.json';
+import { content, type Lang } from '../data/content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = content[lang].work;
+---
+<section class="section wrap" id="work" aria-labelledby="work-title" data-work>
+  <h2 class="big" id="work-title" data-title>{t.title}</h2>
+  <ul>
+    {t.items.map((it, i) => (
+      <li data-row class:list={{ 'is-open': i === 0 }}>
+        <h3><button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`work-${i}`} id={`work-b${i}`}>{it.h}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9 L12 16 L19 9" /></svg></button></h3>
+        <div class="panel" id={`work-${i}`} role="region" aria-labelledby={`work-b${i}`}>
+          <div class="in">
+            <p>{it.p}</p>
+            <p class="tags" dir="ltr">{it.tags}</p>
+            <svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d={icons[it.icon as keyof typeof icons].d} /></svg>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  ul { margin-top: clamp(28px, 6vh, 72px); border-top: 1px solid var(--hair); }
+  li { border-bottom: 1px solid var(--hair); }
+  button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; text-align: start; padding-block: clamp(14px, 2.2vh, 26px); font: 600 clamp(30px, 4.4vw, 72px)/1.05 var(--display); color: #8f867a; transition: color var(--state); }
+  button:lang(ar) { font-size: clamp(25px, 3.3vw, 54px); line-height: 1.5; }
+  button:hover, .is-open button { color: var(--ink); }
+  .chev { width: 34px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; transition: rotate 0.4s var(--enter); }
+  .is-open .chev { rotate: 180deg; color: var(--lamp); }
+  .panel { overflow: hidden; }
+  :global(.js) li:not(.is-open) .panel { height: 0; visibility: hidden; }
+  .in { display: grid; grid-template-columns: minmax(0, 58ch) 1fr auto; gap: 10px 40px; padding-block: 4px 34px; align-items: end; }
+  .in p { font-size: clamp(18px, 1.3vw, 21px); }
+  .in .tags { grid-row: 2; color: var(--blue-ink); font-size: 16px; }
+  :global([dir='rtl']) .tags { text-align: right; }
+  .pic { grid-column: 3; grid-row: 1 / 3; width: clamp(84px, 9vw, 150px); fill: none; stroke: var(--lamp); stroke-width: 0.7; stroke-linejoin: miter; }
+  @media (max-width: 760px) { .in { grid-template-columns: 1fr auto; gap: 8px 18px; } .in p:first-child { grid-column: 1 / -1; } .pic { grid-column: 2; grid-row: 2; width: 72px; } }
+</style>

@@ -1,0 +1,57 @@
+---
+import wide from '../data/plates5.json';
+import tall from '../data/plates2.json';
+import { content, type Lang } from '../data/content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = content[lang].tools;
+const names = Object.keys(wide) as (keyof typeof wide)[];
+const box = (b: number[]) => [b[0], b[1], b[2] - b[0], b[3] - b[1]].map((n) => (n * 100).toFixed(2) + '%');
+const css = (k: keyof typeof wide) => {
+  const [a, b, c, d] = box(wide[k]), [e, f, g, h] = box(tall[k]);
+  return `--l:${a};--t:${b};--w:${c};--h:${d};--l2:${e};--t2:${f};--w2:${g};--h2:${h}`;
+};
+---
+<section class="tools section" id="tools" aria-labelledby="tools-title" data-tools>
+  <div class="wrap head">
+    <h2 class="big" id="tools-title" data-title>{t.title}</h2>
+    <div class="say" aria-live="polite">
+      {names.map((k, i) => <p data-about={k} hidden={i !== 0}><b><bdi>{t.items[k][0]}</bdi></b> {t.items[k][1]}</p>)}
+    </div>
+  </div>
+  <div class="table" data-table dir="ltr">
+    <picture>
+      <source media="(max-width: 760px)" srcset="/lamp/plates2/poster.avif" width="1000" height="2200" />
+      <img src="/lamp/plates5/poster.avif" width="2000" height="900" alt="" loading="lazy" decoding="async" />
+    </picture>
+    <canvas aria-hidden="true"></canvas>
+    <ul>
+      {names.map((k, i) => <li style={css(k)}><button type="button" data-tool={k} aria-pressed={i === 0 ? 'true' : 'false'}><span>{t.items[k][0]}</span></button></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .tools { padding-bottom: 0; }
+  .head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px clamp(32px, 6vw, 120px); align-items: end; min-height: 150px; }
+  .say p { font-size: clamp(18px, 1.5vw, 24px); color: var(--muted); }
+  .say b { display: block; font: 600 clamp(28px, 2.6vw, 44px)/1.2 var(--display); color: var(--ink); }
+  .table { position: relative; width: min(100%, 2300px); margin: 12px auto 0; aspect-ratio: 2000 / 900; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent), linear-gradient(transparent, #000 12% 84%, transparent); -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent), linear-gradient(transparent, #000 12% 84%, transparent); mask-composite: intersect; }
+  .table img, .table canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .table canvas { opacity: 0; transition: opacity 0.5s; }
+  .table :global(canvas.is-ready) { opacity: 1; }
+  li { position: absolute; left: var(--l); top: var(--t); width: var(--w); height: var(--h); }
+  button { width: 100%; height: 100%; }
+  button span { position: absolute; clip-path: inset(50%); }
+  button:focus-visible { outline-offset: -4px; }
+  @media (max-width: 760px) {
+    /* The answer stays in sight while the thumb goes down the plates. */
+    .head { display: contents; }
+    .head h2 { padding-inline: var(--gutter); }
+    .say { position: sticky; top: var(--nav); z-index: 2; min-height: 124px; padding: 14px var(--gutter) 26px; background: linear-gradient(var(--ground) 78%, transparent); }
+    .table { aspect-ratio: 1000 / 2200; }
+    li { left: var(--l2); top: var(--t2); width: var(--w2); height: var(--h2); }
+  }
+</style>

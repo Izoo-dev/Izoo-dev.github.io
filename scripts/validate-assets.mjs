@@ -44,7 +44,8 @@ for (const f of files) {
   if (!/viewBox=/.test(src)) errors.push('missing viewBox');
   if (!/<title>[^<]+<\/title>/.test(src) && !/aria-label="[^"]+"/.test(src)) errors.push('missing <title> or aria-label');
   if (/@keyframes|<animate/i.test(src) && !/prefers-reduced-motion/.test(src)) errors.push('animated without a prefers-reduced-motion guard');
-  if (/NaN|undefined/.test(src)) errors.push('contains NaN/undefined (generator bug)');
+  // Embedded pictures are base64, where these letters can appear by chance.
+  if (/NaN|undefined/.test(src.replace(/data:[^"')]+/g, ''))) errors.push('contains NaN/undefined (generator bug)');
   if (statSync(f).size > MAX) errors.push(`larger than ${MAX / 1024} KB`);
   if (!balanced(src)) errors.push('unbalanced tags');
   if (errors.length) { failed++; console.error(`FAIL ${relative(process.cwd(), f)}\n  - ${errors.join('\n  - ')}`); }

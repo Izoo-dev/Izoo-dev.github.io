@@ -1,0 +1,80 @@
+---
+import { content, type Lang } from '../data/content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = content[lang].gate;
+---
+<section class="gate section" id="try" aria-labelledby="try-title" data-gate data-lang={lang}>
+  <div class="wrap head">
+    <h2 class="big" id="try-title" data-title>{t.title}</h2>
+    <p class="lead">{t.text}</p>
+  </div>
+
+  <div class="scene" data-scene>
+    <canvas role="img" aria-label={t.scene}></canvas>
+    <p class="tally yes"><b data-yes>0</b> {t.accepted}</p>
+    <p class="tally no"><b data-no>0</b> {t.refused}</p>
+  </div>
+
+  <div class="wrap desk">
+    <div class="field" role="group" aria-labelledby="amount-l">
+      <span id="amount-l">{t.amount}</span>
+      <div class="step">
+        <button class="cut" type="button" data-less aria-label={t.less}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19" /></svg></button>
+        <output data-amount aria-live="off">1</output>
+        <button class="cut" type="button" data-more aria-label={t.more}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19M12 5V19" /></svg></button>
+      </div>
+    </div>
+    <div class="field far">
+      <label for="distance">{t.distance}</label>
+      <div class="slide"><input id="distance" type="range" min="0" max="30" step="0.5" value="1.5" data-distance /><output for="distance"><bdi><span data-metres>1.5</span> {t.metres}</bdi></output></div>
+    </div>
+    <div class="send">
+      <button class="btn btn-lamp" type="button" data-send>{t.send}</button>
+      <button class="btn btn-edge" type="button" data-spam>{t.spam}</button>
+    </div>
+    <p class="verdict" data-verdict role="status"><span class="stamp" data-stamp aria-hidden="true"></span><span data-say>{t.ready}</span></p>
+  </div>
+  <p class="wrap note">{t.note}</p>
+</section>
+
+<style>
+  .head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px clamp(32px, 6vw, 120px); align-items: end; }
+  .scene { position: relative; margin-block: clamp(20px, 4vh, 48px) 0; height: clamp(250px, 44vw, 66svh); }
+  .scene canvas { width: 100%; height: 100%; touch-action: pan-y; opacity: 0; transition: opacity 0.8s;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent), linear-gradient(transparent, #000 14% 84%, transparent); -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent), linear-gradient(transparent, #000 14% 84%, transparent); mask-composite: intersect; }
+  .scene :global(canvas.is-ready) { opacity: 1; }
+  .scene:global(.is-flat) { height: 120px; }
+  /* The script puts each counter under its container. */
+  .tally { position: absolute; left: var(--nx, 40%); top: var(--ny, 76%); translate: -50% 0; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; color: var(--muted); font-size: 16px; }
+  .tally.yes { left: var(--yx, 80%); top: var(--yy, 76%); }
+  .tally b { font: 600 clamp(26px, 2.6vw, 42px)/1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .yes b { color: var(--blue-ink); }
+  .desk { display: grid; grid-template-columns: auto minmax(180px, 1fr) auto; gap: 18px clamp(24px, 4vw, 72px); align-items: end; margin-top: 26px; }
+  .field > span, .field > label { display: block; color: var(--muted); margin-block-end: 8px; }
+  .step { display: flex; align-items: center; gap: 6px; }
+  .step button { width: 52px; height: 52px; display: grid; place-items: center; border: 1.5px solid var(--line); border-radius: 2px; transition: border-color var(--state), color var(--state), scale var(--press) ease-out; }
+  .step button:hover { border-color: var(--lamp); color: var(--lamp); }
+  .step button:active { scale: 0.94; }
+  .step svg { width: 22px; stroke: currentColor; stroke-width: 2; fill: none; }
+  .step output { width: 2.2em; text-align: center; font: 600 34px/1 var(--display); font-variant-numeric: tabular-nums; }
+  .slide { display: flex; align-items: center; gap: 18px; min-height: 52px; }
+  .slide output { min-width: 4.4em; font: 600 26px/1 var(--display); font-variant-numeric: tabular-nums; }
+  input[type='range'] { appearance: none; -webkit-appearance: none; flex: 1; min-width: 0; height: 44px; background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat; cursor: grab; }
+  input[type='range']:active { cursor: grabbing; }
+  input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 34px; border-radius: 7px; corner-shape: bevel; background: linear-gradient(90deg, #8d867d, #efe9df 45%, #a39c92); }
+  input[type='range']::-moz-range-thumb { width: 26px; height: 34px; border: 0; border-radius: 4px; background: linear-gradient(90deg, #8d867d, #efe9df 45%, #a39c92); }
+  .send { display: flex; flex-wrap: wrap; gap: 12px; }
+  .verdict { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; min-height: 64px; font-size: clamp(20px, 1.8vw, 28px); font-weight: 500; }
+  .verdict[data-state='ok'] { color: var(--blue-ink); } .verdict[data-state='no'] { color: var(--bad); }
+  .stamp { width: 52px; height: 52px; flex: none; }
+  .stamp:empty { display: none; }
+  .note { margin-top: 4px; }
+  @media (max-width: 900px) {
+    .head { grid-template-columns: 1fr; }
+    .desk { grid-template-columns: 1fr; }
+    .send .btn { flex: 1 1 auto; }
+    .scene { height: 82vw; }
+  }
+</style>

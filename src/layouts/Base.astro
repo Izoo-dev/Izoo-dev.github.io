@@ -1,38 +1,52 @@
 ---
 import '../styles/global.css';
-import { site } from '../data/site';
+import { content, links, siteUrl, type Lang } from '../data/content';
 
-interface Props { title?: string; description?: string; path?: string; noindex?: boolean }
-const { title = site.title, description = site.description, path = '/', noindex = false } = Astro.props;
-const canonical = new URL(path, site.url).href;
-const ogImage = new URL('/og.png', site.url).href;
+interface Props { lang: Lang; title?: string; description?: string; path?: string; noindex?: boolean }
+const { lang } = Astro.props;
+const t = content[lang];
+const { title = t.title, description = t.description, path = lang === 'ar' ? '/ar/' : '/', noindex = false } = Astro.props;
+const canonical = new URL(path, siteUrl).href;
+const ogImage = new URL('/og.png', siteUrl).href;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: site.name,
-  alternateName: site.github.login,
-  url: site.url,
+  name: 'IZOO',
+  alternateName: 'Izoo-dev',
+  url: siteUrl,
   jobTitle: 'Software developer',
-  worksFor: { '@type': 'Organization', name: site.brand, url: site.website },
+  worksFor: { '@type': 'Organization', name: 'CX3 Development', url: links.website },
   knowsAbout: ['Lua', 'FiveM', 'QBCore', 'JavaScript', 'Node.js', 'Python', 'MySQL', 'Discord.js', 'REST APIs'],
-  sameAs: [site.github.url, site.website],
+  sameAs: [links.github, links.website],
 };
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang} dir={t.dir}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
-    <meta name="author" content={site.name} />
-    <meta name="theme-color" content="#05060a" />
+    {noindex ? <meta name="robots" content="noindex" /> : (
+      <Fragment>
+        <link rel="alternate" hreflang="en" href={siteUrl + '/'} />
+        <link rel="alternate" hreflang="ar" href={siteUrl + '/ar/'} />
+        <link rel="alternate" hreflang="x-default" href={siteUrl + '/'} />
+      </Fragment>
+    )}
+    <meta name="author" content="IZOO" />
+    <meta name="theme-color" content="#0b0a09" />
     <meta name="color-scheme" content="dark" />
 
+    {!noindex && (
+      <Fragment>
+        <link rel="preload" as="image" href="/lamp/row/poster.avif" type="image/avif" media="(min-aspect-ratio: 4/5)" />
+        <link rel="preload" as="image" href="/lamp/stack/poster.avif" type="image/avif" media="(max-aspect-ratio: 4/5)" />
+      </Fragment>
+    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -40,15 +54,15 @@ const jsonLd = {
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={`${site.name} / ${site.brand}`} />
+    <meta property="og:site_name" content="IZOO" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="IZOO, software developer at CX3 Development" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:image:alt" content={t.hero.picture} />
+    <meta property="og:locale" content={lang === 'ar' ? 'ar_SA' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -58,24 +72,10 @@ const jsonLd = {
     <script src="/js-flag.js" is:inline></script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">{t.skip}</a>
     <slot name="nav" />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <slot name="footer" />
-    <script>
-      // Reveal-on-scroll. Content is visible by default; the .js flag opts into the transition.
-      const els = document.querySelectorAll<HTMLElement>('.reveal');
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduced || !('IntersectionObserver' in window)) {
-        els.forEach((el) => el.classList.add('is-in'));
-      } else {
-        const io = new IntersectionObserver((entries) => {
-          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-        els.forEach((el) => io.observe(el));
-      }
-    </script>
   </body>
 </html>

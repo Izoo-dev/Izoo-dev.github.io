@@ -1,0 +1,112 @@
+---
+import { content, samples, type Lang } from '../data/content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = content[lang].trace;
+---
+<section class="trace" id="how" aria-labelledby="how-title" data-trace>
+  <div class="stage" data-stage>
+    <div class="floor" data-floor aria-hidden="true"></div>
+    <div class="track" data-track>
+      <svg class="wire" aria-hidden="true" data-wire>
+        <defs><radialGradient id="spark"><stop offset="0" stop-color="#dcebff" /><stop offset=".18" stop-color="#6fb0ff" /><stop offset=".5" stop-color="#1f6bff" stop-opacity=".35" /><stop offset="1" stop-color="#1f6bff" stop-opacity="0" /></radialGradient></defs>
+        <path class="dead" fill="none" /><path class="live" fill="none" />
+        <g data-pulse><circle r="46" fill="url(#spark)" /><circle r="4.5" fill="#f3f8ff" /></g>
+      </svg>
+      <div class="station intro">
+        <h2 class="big" id="how-title" data-title>{t.title.map((l, i) => <Fragment>{i > 0 && ' '}<span class="l">{l}</span></Fragment>)}</h2>
+        <div class="intro-foot">
+          <button class="key cut" type="button" data-key aria-label="E"><span aria-hidden="true">E</span></button>
+          <div><p class="lead">{t.text}</p><p class="note">{t.note}</p></div>
+        </div>
+      </div>
+      {t.steps.map((s, i) => (
+        <article class:list={['station', i % 2 ? 'low' : 'high']}>
+          <div class="plate cut" data-plate dir="ltr">
+            <p class="file">{samples.files[s.id as keyof typeof samples.files]}</p>
+            <pre tabindex="0" role="region" aria-label={samples.files[s.id as keyof typeof samples.files] + ', ' + s.where}><code>{samples.code[s.id as keyof typeof samples.code]}</code></pre>
+          </div>
+          <div class="say">
+            <h3>{s.h}</h3>
+            <p class="where">{s.where}</p>
+            <p>{s.p}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .stage { position: relative; overflow: clip; }
+  .floor { display: none; }
+  .track { position: relative; }
+  .wire { position: absolute; inset: 0; pointer-events: none; overflow: visible; display: none; }
+  .dead { stroke: #3a332d; stroke-width: 2; }
+  .live { stroke: var(--blue); stroke-width: 2.5; }
+  .l { display: block; }
+  .intro-foot { display: flex; gap: 22px; align-items: center; margin-top: 32px; }
+  .key {
+    flex: none; width: 76px; height: 76px; font: 600 34px/1 var(--display); color: var(--ink);
+    background: linear-gradient(#3b342e, #211d1a); border: 1.5px solid var(--line); border-bottom-width: 6px; border-radius: 4px;
+    transition: translate var(--press) ease-out, border-color var(--state), color var(--state);
+  }
+  .key:hover { border-color: var(--blue-ink); color: var(--blue-ink); }
+  .key:active, .key.is-down { translate: 0 4px; border-bottom-width: 2px; margin-block-end: 4px; height: 72px; }
+
+  .plate { background: var(--surface); border: 1.5px solid #2f2924; border-radius: 3px; padding: 14px 24px 18px; min-width: 0; --on: 1; }
+  .file { font: 500 13px/1.6 var(--mono); color: var(--muted); }
+  pre { overflow-x: auto; margin-top: 6px; }
+  /* Code is grey until the light is near it. Grey stays readable. */
+  code {
+    display: block; width: max-content; min-width: 100%;
+    font: 400 14px/1.62 var(--mono); font-variant-ligatures: none; white-space: pre;
+    color: #d9d2c8;
+  }
+  .say h3 { --unlit: #7d746a; font-size: clamp(28px, 3.5vw, 66px); }
+  .is-wide .say p:last-child { font-size: clamp(17px, 1.4vw, 24px); }
+  .say h3:lang(ar) { font-size: clamp(24px, 2.8vw, 52px); }
+  .where { color: var(--blue-ink); margin-block: 8px 6px; font-weight: 500; }
+  .say p:last-child { color: var(--muted); max-width: 46ch; }
+
+  /* Stacked: phones, and everybody who asked for less motion. */
+  .station { padding: 40px var(--gutter); }
+  .station.intro { padding-top: clamp(110px, 18vh, 200px); }
+  .station:not(.intro) { display: grid; gap: 22px; }
+  .say { order: -1; }
+  .trace:not(.is-wide) .track::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: calc(var(--gutter) / 2); width: 2px; background: #3a332d; }
+  .trace:not(.is-wide) .track::after { content: ''; position: absolute; inset-block: 0; inset-inline-start: calc(var(--gutter) / 2); width: 2px; background: var(--blue); transform-origin: top; scale: 1 var(--run, 1); }
+  .trace:not(.is-wide) .plate { padding-inline: 16px; }
+  .trace:not(.is-wide) code { font-size: 12.5px; }
+
+  /* Film: one wire across five stations, driven by the scroll. */
+  .is-wide .stage { height: 100svh; position: sticky; top: 0; }
+  /* The travelling light shows the granite it passes over. */
+  .is-wide .floor {
+    display: block; position: absolute; inset: 0; opacity: 0.85;
+    background: linear-gradient(rgb(24 74 190 / 0.3), rgb(24 74 190 / 0.3)), url('/lamp/row/granite.webp') var(--bx, 0) 0 / 1100px;
+    -webkit-mask-image: radial-gradient(circle 62svh at var(--gx, -100svh) var(--gy, 0), rgb(0 0 0 / 0.95), rgb(0 0 0 / 0.34) 36%, transparent);
+    mask-image: radial-gradient(circle 62svh at var(--gx, -100svh) var(--gy, 0), rgb(0 0 0 / 0.95), rgb(0 0 0 / 0.34) 36%, transparent);
+  }
+  .is-wide .track { display: flex; height: 100%; width: max-content; will-change: transform; }
+  .is-wide .wire { display: block; width: 100%; height: 100%; }
+  .is-wide .station { width: clamp(620px, 60vw, 980px); padding: calc(var(--nav) + 8px) 0 28px; margin-inline-end: clamp(80px, 9vw, 180px); display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 76px; }
+  .is-wide .high { grid-template-rows: minmax(0, 1.75fr) minmax(0, 1fr); }
+  .is-wide .low { grid-template-rows: minmax(0, 1fr) minmax(0, 1.75fr); }
+  .is-wide .station.intro { width: 78vw; padding-inline-start: var(--edge); margin-inline-end: 2vw; }
+  .is-wide .station:last-child { margin-inline-end: 34vw; }
+  .is-wide .intro h2 { align-self: end; }
+  .is-wide .intro-foot { align-self: start; margin-top: 0; }
+  .is-wide .plate { justify-self: start; max-width: 100%; }
+  .is-wide .high .plate { align-self: end; }
+  .is-wide .high .say { order: 0; align-self: start; }
+  .is-wide .low .plate { align-self: start; }
+  .is-wide .low .say { align-self: end; }
+  .is-wide code {
+    font-size: clamp(11px, min((100svh - 180px) * 0.0315 - 3px, 1.28vw), 22px); line-height: 1.55;
+    background: radial-gradient(circle 460px at var(--lx, -900px) var(--ly, 0px), #ffffff 0%, #f3ede4 32%, #90877b 78%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .is-wide .plate { background: radial-gradient(circle 520px at var(--px, -900px) var(--py, 0px), #26303f 0%, #1c1d21 34%, var(--surface) 76%); }
+  @media (forced-colors: active) { .is-wide code { color: CanvasText; background: none; } }
+</style>

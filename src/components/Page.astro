@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from './Nav.astro';
+import Bench from './Bench.astro';
+import Hero from './Hero.astro';
+import Trace from './Trace.astro';
+import Gate from './Gate.astro';
+import Work from './Work.astro';
+import Tools from './Tools.astro';
+import Activity from './Activity.astro';
+import Projects from './Projects.astro';
+import Contact from './Contact.astro';
+import { content, type Lang } from '../data/content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<Base lang={lang}>
+  <Nav slot="nav" lang={lang} />
+  <Bench alt={content[lang].hero.picture} />
+  <Hero lang={lang} />
+  <div class="over">
+    <Trace lang={lang} />
+    <Gate lang={lang} />
+    <Work lang={lang} />
+    <Tools lang={lang} />
+    <Projects lang={lang} />
+    <Activity lang={lang} />
+  </div>
+  <Contact lang={lang} />
+  <script>import '../scripts/main';</script>
+</Base>

@@ -1,0 +1,184 @@
+{
+  "id": "izoo-site-v2",
+  "name": "IZOO developer site and GitHub profile",
+  "family": "",
+  "surface": "web",
+  "path": ".",
+  "product": "Personal site and GitHub profile of IZOO, who builds FiveM server code, services and tools at CX3 Development",
+  "audience": "FiveM server owners who need a developer, and developers who arrive from GitHub",
+  "main_action": "Open the CX3 Discord and talk",
+  "languages": [
+    "en",
+    "ar"
+  ],
+  "idea": "Players never see the server side. The visitor holds the only lamp, finds the work in the dark, and at the end the lights come on.",
+  "source": "A machinist's bench at night: black granite surface plate, milled aluminium, one blue anodised part, one tungsten work lamp",
+  "signature": "The name IZOO as path-traced milled metal, lit by the visitor's own pointer",
+  "refuses": [
+    "navy ground with blue glow",
+    "terminal window as hero",
+    "skill bars and invented statistics",
+    "coded toy-like 3D",
+    "emoji icons",
+    "numbered section labels"
+  ],
+  "type": {
+    "display": "Barlow Semi Condensed",
+    "body": "Barlow",
+    "arabic": "Noto Kufi Arabic Variable",
+    "mono": "JetBrains Mono",
+    "base_px": 17,
+    "ratio": 1.22,
+    "ratio_wide": 1.34,
+    "why": "Barlow was drawn from Californian road signs and number plates, the lettering of the city these servers run. Noto Kufi is the matching voice of Gulf road signs. Mono only for real code."
+  },
+  "color": {
+    "scheme": "dark",
+    "ground": "#0b0a09",
+    "surface": "#171412",
+    "ink": "#f3ede4",
+    "muted": "#a89f93",
+    "line": "#6e665d",
+    "action": "#ffcf94",
+    "on_action": "#1c1206",
+    "focus": "#6fb0ff",
+    "good": "#6fb0ff",
+    "warn": "#ffcf94",
+    "bad": "#ff8f70",
+    "extra": [
+      "#1f6bff"
+    ],
+    "why": "Ground is the granite in the unlit picture. The lamp colour marks what can be pressed, because in this room only lit things matter. Blue is the one anodised part and only marks the request that travels through the server."
+  },
+  "shape": {
+    "space_px": 8,
+    "radius": {
+      "control": "0, corners are cut at 45 degrees like the letters",
+      "panel": "0, chamfer 14px"
+    },
+    "shadow": {
+      "rest": "none, light comes from the lamp",
+      "lifted": "edge facing the lamp gets brighter"
+    }
+  },
+  "material": {
+    "what": "Milled aluminium and blue anodised aluminium on black granite, rendered with Cycles",
+    "light": "One tungsten disc lamp held low above the plate, moved by the visitor; faint cool fill",
+    "why": "Machined parts are judged under a raking lamp, the same way server code is judged by what it does in the bad case"
+  },
+  "motion": {
+    "idea": "Light moves, things stay. Whatever appears, appears because a light passed over it.",
+    "curves": {
+      "enter": "cubic-bezier(.16,.84,.3,1)",
+      "move": "cubic-bezier(.65,0,.2,1)"
+    },
+    "durations_ms": {
+      "press": 110,
+      "state": 220,
+      "panel": 420,
+      "scene": 1100
+    },
+    "never": [
+      "fade-up on every block",
+      "endless floating",
+      "bouncing text",
+      "moving letters of Arabic words"
+    ]
+  },
+  "icons": "CX3 line icons for controls, Simple Icons marks (CC0) as raised metal",
+  "vocab": {
+    "layout": [
+      "full-bleed-stage",
+      "horizontal-scroll",
+      "top-nav"
+    ],
+    "structure": [
+      "hero-interactive",
+      "hero-full-image",
+      "sections-pinned-story",
+      "sections-index-list",
+      "background-photo",
+      "cards-none",
+      "buttons-shape-custom",
+      "nav-side-text"
+    ],
+    "components": [
+      "chamfered-corners",
+      "photo-led",
+      "oversized-type",
+      "no-shadows"
+    ],
+    "effects": [
+      "custom-shader",
+      "metal",
+      "realistic-shadows",
+      "ambient-light",
+      "grain"
+    ],
+    "motion": [
+      "scroll-story",
+      "drag-physics",
+      "webgl-3d",
+      "kinetic-type",
+      "shared-element"
+    ]
+  },
+  "allowed": [
+    {
+      "pattern": "dark ground",
+      "because": "the whole idea is finding work in the dark with one lamp"
+    },
+    {
+      "pattern": "mono text",
+      "because": "only inside real code samples and file names"
+    },
+    {
+      "pattern": "glow",
+      "because": "it is the lamp's own falloff on a lit surface, never a halo around a box"
+    },
+    {
+      "pattern": "gradient text",
+      "because": "a light passes over each title once and leaves it plain; the gradient is the edge of that light"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "gsap",
+      "because": "one scroll position drives the horizontal story, the wire and the light; ScrollTrigger, SplitText, DrawSVG, MotionPath"
+    },
+    {
+      "name": "lenis",
+      "because": "the scrubbed story steps with a mouse wheel without it"
+    },
+    {
+      "name": "three",
+      "because": "steel balls and rails of the request gate"
+    },
+    {
+      "name": "rapier2d",
+      "because": "the balls roll, hit and pile up with real weight"
+    },
+    {
+      "name": "motion",
+      "because": "springs of the work list and the magnetic button"
+    },
+    {
+      "name": "animejs",
+      "because": "draws the line icon of an opened row"
+    },
+    {
+      "name": "lottie",
+      "because": "the accepted and refused mark of the gate"
+    },
+    {
+      "name": "raw webgl2",
+      "because": "mixes the rendered lamp images"
+    }
+  ],
+  "budget": {
+    "lcp_s": 2.5,
+    "cls": 0.1,
+    "first_js_kb_gzip": 170,
+    "hero_images_kb": 1200
+  }
+}

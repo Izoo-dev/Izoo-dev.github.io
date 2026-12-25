@@ -1,159 +1,114 @@
-/* CX3 portfolio: global tokens and base styles.
-   Fonts: Archivo (variable, width + weight axes) and JetBrains Mono, SIL OFL 1.1, self-hosted. */
-@import '@fontsource-variable/archivo/wdth.css';
+/* IZOO site. Look: docs/design/dna.json. One lamp in a dark workshop: light moves, things stay.
+   Barlow, Barlow Semi Condensed, Noto Kufi Arabic, JetBrains Mono: SIL OFL 1.1, self-hosted. */
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow-semi-condensed/latin-600.css';
+@import '@fontsource-variable/noto-kufi-arabic/index.css';
 @import '@fontsource-variable/jetbrains-mono/index.css';
+
+@view-transition { navigation: auto; }
 
 :root {
   color-scheme: dark;
-  /* Neutral ramp, tinted slightly toward blue-black (the "night shift" world) */
-  --bg: #05060a;
-  --bg-2: #090b11;
-  --bg-3: #0e1119;
-  --line: rgb(244 246 255 / 0.08);
-  --line-2: rgb(244 246 255 / 0.14);
-  --text: #f4f6ff;
-  --text-2: #b6bdd0;
-  --muted: #8c94ab;
-  /* One accent: electric blue. Indigo only inside the aurora. */
-  --accent: #2b8cff;
-  --accent-ink: #7db5ff;
-  --indigo: #5b4cff;
+  --ground: #0b0a09;
+  --surface: #171412;
+  --surface-2: #211d1a;
+  --ink: #f3ede4;
+  --muted: #a89f93;
+  --line: #6e665d;
+  --hair: rgb(243 237 228 / 0.13);
+  --lamp: #ffcf94;
+  --on-lamp: #1c1206;
+  --blue: #1f6bff;
+  --blue-ink: #6fb0ff;
+  --bad: #ff8f70;
 
-  --font: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --display: 'Barlow Semi Condensed', 'Noto Kufi Arabic Variable', 'Arial Narrow', sans-serif;
+  --body: 'Barlow', 'Noto Kufi Arabic Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
 
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --dur-fast: 160ms;
-  --dur: 280ms;
-  --dur-slow: 720ms;
+  --enter: cubic-bezier(0.16, 0.84, 0.3, 1);
+  --move: cubic-bezier(0.65, 0, 0.2, 1);
+  --press: 110ms;
+  --state: 220ms;
 
-  --gutter: clamp(16px, 4vw, 48px);
-  --max: 1240px;
-  --nav-h: 64px;
-  --radius: 4px;
+  --gutter: clamp(20px, 5vw, 88px);
+  --edge: max(var(--gutter), (100vw - 2200px) / 2 + var(--gutter));   /* very wide screens keep a column */
+  --nav: 68px;
+  --lead: 1.02;
 }
+:root:lang(ar) { --lead: 1.32; }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 16px); }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 17px;
-  line-height: 1.6;
-  font-weight: 400;
-  font-stretch: 100%;
-  font-optical-sizing: auto;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  overflow-x: clip;
-}
-img, svg { display: block; max-width: 100%; }
-a { color: inherit; text-decoration: none; }
-p { margin: 0; }
-h1, h2, h3 { margin: 0; font-weight: 500; line-height: 1.1; text-wrap: balance; }
-ul, ol { margin: 0; padding: 0; list-style: none; }
-::selection { background: rgb(43 140 255 / 0.35); color: var(--text); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: var(--nav); background: var(--ground); }
+html.lenis { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body { margin: 0; color: var(--ink); font: 400 18px/1.6 var(--body); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+body:lang(ar) { font-size: 17px; line-height: 1.85; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, pre { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: var(--lead); text-wrap: balance; }
+h1:lang(en), h2:lang(en) { letter-spacing: -0.015em; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+img, svg, canvas { display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+bdi { unicode-bidi: isolate; }
+::selection { background: var(--lamp); color: var(--on-lamp); }
+:focus-visible { outline: 3px solid var(--blue-ink); outline-offset: 3px; }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-
-.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
-
-.skip {
-  position: absolute; left: 16px; top: -48px; z-index: 100;
-  padding: 8px 16px; background: var(--text); color: var(--bg); font-weight: 500; border-radius: var(--radius);
-  transition: top var(--dur-fast) var(--ease);
-}
+.wrap { padding-inline: var(--edge); }
+.big { font-size: clamp(40px, 6.4vw, 132px); }
+.big:lang(ar) { font-size: clamp(32px, 5vw, 104px); }
+.lead { color: var(--muted); font-size: clamp(18px, 1.35vw, 28px); max-width: 52ch; }
+.note { color: var(--muted); font-size: 15px; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; inset-inline-start: 16px; top: -80px; z-index: 60; padding: 10px 18px; background: var(--ink); color: var(--ground); }
 .skip:focus { top: 12px; }
 
-.visually-hidden {
-  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-}
-
-/* Mono meta text: figures, indices, labels */
-.meta { font-family: var(--mono); font-size: 13px; line-height: 1.4; color: var(--muted); letter-spacing: 0.01em; }
-.meta b { color: var(--accent-ink); font-weight: 500; }
-.tnum { font-variant-numeric: tabular-nums; }
-
-/* Buttons */
+/* Controls have the cut corners of the letters. */
 .btn {
-  display: inline-flex; align-items: center; gap: 10px;
-  height: 44px; padding-inline: 20px;
-  font: 500 15px/1 var(--font); letter-spacing: 0.005em;
-  border-radius: var(--radius); border: 1px solid transparent;
-  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 10px 26px; border: 1.5px solid transparent; border-radius: 2px;
+  font-weight: 500; font-size: 18px; line-height: 1.2; text-decoration: none; text-align: center;
+  transition: background-color var(--state), border-color var(--state), color var(--state), scale var(--press) ease-out;
 }
-.btn:active { transform: scale(0.98); }
-.btn-primary { background: var(--text); color: var(--bg); }
-.btn-primary:hover { background: #ffffff; }
-.btn-ghost { border-color: var(--line-2); color: var(--text); }
-.btn-ghost:hover { border-color: rgb(244 246 255 / 0.3); background: rgb(244 246 255 / 0.03); }
-.btn svg { width: 16px; height: 16px; flex: none; }
-
-/* Stroke wordmarks (generated from the CX3 stroke alphabet) */
-.wordmark { overflow: visible; }
-.wordmark .draw-accent { stroke: var(--accent); }
-
-/* Section scaffold */
-.section { padding-block: clamp(80px, 12vw, 152px); border-top: 1px solid var(--line); }
-.section-head { display: grid; gap: 16px; margin-bottom: clamp(40px, 6vw, 72px); }
-.section-index { display: flex; align-items: center; gap: 12px; }
-.section-index .slash { width: 14px; height: 14px; color: var(--accent); }
-.section-title { font-size: clamp(32px, 5vw, 56px); font-stretch: 112%; letter-spacing: -0.02em; max-width: 18ch; }
-.section-lead { color: var(--text-2); font-size: clamp(17px, 1.6vw, 19px); max-width: 60ch; }
-
-@media (min-width: 1024px) {
-  .section-head { grid-template-columns: 240px 1fr; align-items: baseline; column-gap: 48px; }
-  .section-head .section-lead { grid-column: 2; }
+.btn:active { scale: 0.97; }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn-lamp { background: var(--lamp); color: var(--on-lamp); }
+.btn-lamp:hover { background: #ffe2bd; }
+.btn-edge { border-color: var(--line); background: rgb(11 10 9 / 0.55); }
+.btn-edge:hover { border-color: var(--lamp); color: var(--lamp); }
+@supports (corner-shape: bevel) {
+  .btn, .cut { border-radius: 13px; corner-shape: bevel; }
 }
 
-/* Reveal on scroll: only when JS is available and motion is allowed.
-   --i staggers siblings; section titles wipe up with clip-path; the index slash draws itself. */
-.js .reveal {
-  opacity: 0; transform: translateY(16px);
-  transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease);
-  transition-delay: calc(var(--i, 0) * 70ms);
+/* Titles are read by a light that passes over them. Without script they are simply lit. */
+.lit-line {
+  background: linear-gradient(100deg, var(--ink) 0 36%, #ffdcb0 46%, var(--unlit, #3a332d) 60%) no-repeat;
+  background-size: 300% 100%; background-position: calc(100% - var(--lit, 1) * 100%) 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding-block: 0.12em; margin-block: -0.12em;
 }
-.js .reveal.is-in { opacity: 1; transform: none; }
-.js .section-head .section-title {
-  clip-path: inset(0 0 100% 0); transform: translateY(0.4em);
-  transition: clip-path 0.9s var(--ease) 0.08s, transform 0.9s var(--ease) 0.08s;
+[dir='rtl'] .lit-line {
+  padding-block: 0.4em; margin-block: -0.4em;   /* the dots under a final ya hang far below the line */
+  background-image: linear-gradient(-100deg, var(--ink) 0 36%, #ffdcb0 46%, var(--unlit, #3a332d) 60%);
+  background-position: calc(var(--lit, 1) * 100%) 0;
 }
-.js .section-head.is-in .section-title { clip-path: inset(-0.2em -0.2em -0.3em -0.2em); transform: none; }
-.js .section-head .section-lead { opacity: 0; transition: opacity 0.9s var(--ease) 0.3s; }
-.js .section-head.is-in .section-lead { opacity: 1; }
-.section-index .slash path { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
-.js .section-head .slash path { stroke-dashoffset: 1; transition: stroke-dashoffset 0.6s var(--ease) 0.1s; }
-.js .section-head.is-in .slash path { stroke-dashoffset: 0; }
+.js .hero-title:not(.is-split) { visibility: hidden; }
 
-/* Primary call to action with a sliding arrow */
-.btn-arrow svg { transition: transform var(--dur) var(--ease); }
-.btn-arrow:hover svg { transform: translateX(3px); }
-
-/* Animated text underline for large links */
-.u-line {
-  background-image: linear-gradient(var(--accent), var(--accent));
-  background-size: 0% 1px; background-repeat: no-repeat; background-position: 0 100%;
-  transition: background-size 0.5s var(--ease), color var(--dur-fast) var(--ease);
-}
+/* Everything between the first and the last picture lies over the bench. */
+/* The gap lets the dark rise only after the first screen has been read. */
+.over { position: relative; z-index: 1; background: var(--ground); margin-top: 26svh; }
+.over::before { content: ''; position: absolute; inset: auto 0 100%; height: 26svh; pointer-events: none; background: linear-gradient(transparent, var(--ground)); }
+.over::after { content: ''; position: absolute; inset: 100% 0 auto; height: 26svh; pointer-events: none; background: linear-gradient(var(--ground), transparent); }
+.section { padding-block: clamp(96px, 15vh, 200px); }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-  .js .reveal { opacity: 1; transform: none; }
-  .js .section-head .section-title { clip-path: none; transform: none; }
-  .js .section-head .section-lead { opacity: 1; }
-  .js .section-head .slash path { stroke-dashoffset: 0; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  @view-transition { navigation: none; }
 }
-
-@media print {
-  .js .reveal { opacity: 1; transform: none; }
-  .aurora, .dots, .nav { display: none; }
-}
-
 @media (forced-colors: active) {
-  .wordmark path { stroke: CanvasText; }
-  .btn { border: 1px solid ButtonText; }
+  .lit-line { color: CanvasText; background: none; }
+  .btn { border-color: ButtonText; }
 }
